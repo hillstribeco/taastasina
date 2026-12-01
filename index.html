@@ -147,17 +147,36 @@ function summary(){
   $("ta").classList.toggle("red",d&&c.loser===0);
   $("tb").classList.toggle("red",d&&c.loser===1);
   if(d){
+    // ── Dhumbal ────────────────────────────────────────────
     const ls=lastScorer(t);
     $("rem").textContent=ls===null?"":"Dealer: "+t.names[ls];
-    m.textContent=c.over?t.names[1-c.loser]+" wins":"";
-    m.className="msg red";
-   }else{
+    if(c.over){
+      const margin=Math.abs(c.a-c.b);
+      const winner=1-c.loser;
+      m.textContent=t.names[winner]+" wins"+(margin>0?" by "+margin:"");
+      m.className="msg red";
+    }else if(c.a===c.b){
+      m.textContent="Difference: Tied";
+      m.className="msg";
+    }else{
+      // Lower score is "leading" in Dhumbal
+      const leader=c.a<c.b?0:1;
+      m.textContent="Difference: "+t.names[leader]+" leads by "+Math.abs(c.a-c.b);
+      m.className="msg";
+    }
+  }else{
+    // ── Marriage ───────────────────────────────────────────
     const curIdx=Math.min(t.rows.length-1,MGAMES-1);
     const dealer=((t.dealer||0)+curIdx)%2;
     $("rem").textContent=mOver(t)?"":"Dealer: "+t.names[dealer];
     if(mOver(t)){
       const diff=c.a-c.b;
-      m.textContent=diff===0?"Match Tied":t.names[diff>0?0:1]+" wins";
+      if(diff===0){
+        m.textContent="Match Tied";
+      }else{
+        const winner=diff>0?0:1;
+        m.textContent=t.names[winner]+" wins by "+Math.abs(diff);
+      }
       m.className="msg red";
     }else{
       m.textContent=c.a===c.b?"Difference: Tied":"Difference: "+(c.a>c.b?t.names[0]:t.names[1])+" leads by "+Math.abs(c.a-c.b);
